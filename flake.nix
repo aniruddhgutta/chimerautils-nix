@@ -12,14 +12,18 @@
       overlays.default = final: _: {
         chimerautils = final.callPackage ./package.nix { };
 
-        # chimerautils + bsdtar to make a complete userland
+        # complete userland for finix
         chimera-userland = final.buildEnv {
           name = "chimera-userland";
-          paths = [
-            final.chimerautils
-            final.libarchive
+          paths = with final; [
+            (lib.hiPrio chimerautils)
+            gavin-bc libarchive xz bzip2 zstd
           ];
-          postBuild = "ln -s bsdtar $out/bin/tar";
+          postBuild = ''
+            ln -s bsdtar $out/bin/tar
+            ln -s bsdcpio $out/bin/cpio
+            ln -s bsdunzip $out/bin/unzip
+          '';
         };
       };
 
